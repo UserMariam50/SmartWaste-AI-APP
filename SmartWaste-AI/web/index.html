@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartWaste AI — Détection intelligente des déchets</title>
+  <link rel="stylesheet" href="/static/styles.css?v=7" />
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script defer src="/static/i18n.js?v=7"></script>
+  <script defer src="/static/app.js?v=7"></script>
+</head>
+<body>
+  <!-- ── Top Navigation Bar ─────────────────────────────────────────── -->
+  <header class="topbar" id="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand" id="brand-link">
+        <div class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/>
+            <path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/>
+            <path d="m14 16-3 3 3 3"/>
+            <path d="M8.293 13.596 7.196 9.5 3.1 10.598"/>
+            <path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/>
+            <path d="m13.378 9.633 4.096 1.098 1.097-4.096"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">SmartWaste AI</span>
+          <span class="brand-sub" data-i18n="brand_sub">Vision IA · Supervision NoSQL</span>
+        </div>
+      </a>
+
+      <nav class="nav-pill" id="public-nav">
+        <a href="#top" class="nav-link active" data-i18n="nav_home">Accueil</a>
+        <a href="#try-section" class="nav-link" data-i18n="nav_try">Essayer l'IA</a>
+        <a href="#about-section" class="nav-link" data-i18n="nav_about">À propos</a>
+        <a href="#classes-section" class="nav-link" data-i18n="nav_classes">Classes</a>
+      </nav>
+
+      <nav class="nav-pill hidden" id="admin-nav">
+        <button class="nav-link active" data-tab="overview" data-i18n="tab_overview">Vue d'ensemble</button>
+        <button class="nav-link" data-tab="model" data-i18n="tab_model">Modèle IA</button>
+        <button class="nav-link" data-tab="alerts" data-i18n="tab_alerts">Alertes</button>
+        <button class="nav-link" data-tab="history" data-i18n="tab_history">Historique</button>
+        <button class="nav-link" data-tab="quality" data-i18n="tab_quality">Qualité</button>
+        <button class="nav-link" data-tab="detect" data-i18n="tab_detect">Détection</button>
+        <button class="nav-link" data-tab="admin" data-i18n="tab_admin">Admin</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="theme-btn" id="btn-theme-toggle" title="Dark / Light" onclick="window.toggleTheme && window.toggleTheme()">
+          <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          <svg id="icon-sun" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Langue">
+          <span class="lang-globe" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          </span>
+          <button type="button" class="lang-btn active" data-lang="fr" onclick="window.setLanguage && window.setLanguage('fr')">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="window.setLanguage && window.setLanguage('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar" onclick="window.setLanguage && window.setLanguage('ar')">AR</button>
+        </div>
+        <span class="api-pill" id="api-status-pill" title="État du serveur FastAPI">
+          <span class="status-dot"></span>
+          <span id="api-status-text">Connexion…</span>
+        </span>
+        <button class="btn-login" id="btn-open-login">
+          <span data-i18n="btn_login">Admin Login</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </button>
+        <div class="admin-badge hidden" id="admin-user-box">
+          <span class="admin-name" id="admin-username-label">admin</span>
+          <button class="btn-logout" id="btn-logout" data-i18n="btn_logout">Déconnexion</button>
+        </div>
+        <button class="mobile-menu-btn" id="mobile-menu-btn" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ── PUBLIC WELCOME & TRY VIEW ──────────────────────────────────── -->
+  <main id="public-view">
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="hero-bg-glow"></div>
+      <!-- Animation SVG en arrière-plan transparent sur toute la section bleue -->
+      <svg class="hero-bg-bin" viewBox="0 0 220 155" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <g class="anim-bottle">
+          <rect x="34" y="16" width="16" height="32" rx="4" fill="#93c5fd" stroke="#ffffff" stroke-width="1.5"/>
+          <rect x="38" y="10" width="8" height="6" rx="1.5" fill="#dbeafe"/>
+        </g>
+        <g class="anim-can">
+          <rect x="100" y="10" width="15" height="24" rx="3" fill="#e2e8f0" stroke="#ffffff" stroke-width="1.5"/>
+          <line x1="102" y1="16" x2="113" y2="16" stroke="#94a3b8" stroke-width="1.5"/>
+        </g>
+        <g class="anim-glass">
+          <path d="M164 20 L170 20 L172 28 L172 44 Q172 47 169 47 L165 47 Q162 47 162 44 L162 28 Z" fill="#6ee7b7" stroke="#ffffff" stroke-width="1.5"/>
+        </g>
+        <g class="bin-lid">
+          <rect x="64" y="72" width="92" height="10" rx="5" fill="#ffffff"/>
+          <rect x="96" y="66" width="28" height="6" rx="3" fill="#e2e8f0"/>
+        </g>
+        <path d="M72 84 L148 84 L140 144 Q139 149 133 149 L87 149 Q81 149 80 144 Z" fill="rgba(255, 255, 255, 0.16)" stroke="#ffffff" stroke-width="2"/>
+        <circle cx="110" cy="116" r="15" fill="rgba(255, 255, 255, 0.14)" stroke="#ffffff" stroke-width="1.5"/>
+        <path d="M105 114 L110 107 L115 114 M116 118 L110 124 L104 118" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="container hero-grid">
+        <div class="hero-content">
+          <span class="hero-badge" data-i18n="hero_badge">Plateforme Environnementale · SmartWaste AI</span>
+          <h1 data-i18n="hero_title">Détection Intelligente des Déchets par Vision IA</h1>
+          <p data-i18n="hero_desc">
+            Analysez instantanément vos images et séquences vidéo pour identifier le plastique, le verre,
+            le métal et le papier, avec suivi temps réel et alertes automatiques.
+          </p>
+          <div class="hero-cta">
+            <a href="#try-section" class="btn-primary-lg">
+              <span data-i18n="hero_cta_try">Essayer la détection</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </a>
+            <a href="#about-section" class="btn-ghost-lg" data-i18n="hero_cta_about">Découvrir le projet</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-preview-card">
+            <div class="preview-header">
+              <span data-i18n="preview_title">Analyse Vision IA</span>
+              <span class="preview-tag" id="hero-model-mode">YOLO · Actif</span>
+            </div>
+            <div class="preview-canvas-mock">
+              <div class="scan-beam"></div>
+              <div class="mock-box mock-plastic"><span>Plastique · 94%</span></div>
+              <div class="mock-box mock-glass"><span>Verre · 88%</span></div>
+              <div class="mock-box mock-metal"><span>Métal · 81%</span></div>
+            </div>
+            <div class="preview-footer">
+              <div><strong id="hero-stat-events">—</strong><span data-i18n="stat_images">Images analysées</span></div>
+              <div><strong id="hero-stat-dets">—</strong><span data-i18n="stat_objects">Objets détectés</span></div>
+              <div><strong id="hero-stat-conf">—</strong><span data-i18n="stat_conf">Confiance moy.</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Overlapping Feature Cards -->
+      <div class="container hero-cards">
+        <div class="feature-card">
+          <div class="fc-icon fc-blue">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="12" cy="12" r="4"/></svg>
+          </div>
+          <div>
+            <h3 data-i18n="fc1_t">Détection YOLO</h3>
+            <p data-i18n="fc1_d">Localisation multi-objets rapide et scores de confiance précis.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon fc-teal">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <div>
+            <h3 data-i18n="fc2_t">5 Classes TACO</h3>
+            <p data-i18n="fc2_d">Plastique, verre, métal, papier et autres déchets urbains.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon fc-amber">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+          </div>
+          <div>
+            <h3 data-i18n="fc3_t">Architecture NoSQL</h3>
+            <p data-i18n="fc3_d">Stockage MongoDB validé, indexé et résilient avec quarantaine.</p>
+          </div>
+        </div>
+        <div class="feature-card">
+          <div class="fc-icon fc-purple">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          </div>
+          <div>
+            <h3 data-i18n="fc4_t">Alertes Temps Réel</h3>
+            <p data-i18n="fc4_d">Détection de densité critique et persistance sur flux vidéo.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Public Try & Analyze Section -->
+    <section class="section try-section" id="try-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="eyebrow" data-i18n="try_eyebrow">DÉMONSTRATION INTERACTIVE</span>
+            <h2 data-i18n="try_title">Essayez le modèle de détection</h2>
+            <p data-i18n="try_desc">Importez une photo de déchets ou générez une image d'essai pour visualiser les détections en direct.</p>
+          </div>
+          <span class="mode-badge" id="public-model-badge">Mode : …</span>
+        </div>
+
+        <div class="try-grid">
+          <div class="card try-controls">
+            <label class="dropzone" for="pub-file-input" id="pub-dropzone">
+              <input type="file" id="pub-file-input" accept="image/png,image/jpeg,image/jpg" hidden />
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <strong id="pub-file-label" data-i18n="drop_label">Cliquez ou déposez une image (JPG, PNG)</strong>
+              <span data-i18n="drop_sub">Taille max : 15 Mo</span>
+            </label>
+
+            <div class="try-btn-row">
+              <button class="btn-outline" id="pub-btn-sample" data-i18n="btn_sample">Image d'essai aléatoire</button>
+              <button class="btn-primary" id="pub-btn-predict" disabled data-i18n="btn_predict">Détecter &amp; Analyser</button>
+            </div>
+
+            <div class="divider"></div>
+            <div class="video-try-box">
+              <div class="video-try-head">
+                <strong data-i18n="vid_title">Tester la persistance vidéo</strong>
+                <span data-i18n="vid_sub">Envoie 4 trames consécutives</span>
+              </div>
+              <button class="btn-outline full" id="pub-btn-video" data-i18n="btn_video">Simuler une séquence vidéo (4 trames)</button>
+            </div>
+          </div>
+
+          <div class="card try-result">
+            <div class="try-result-head">
+              <h3 data-i18n="res_title">Résultat de l'analyse</h3>
+              <span class="muted" id="pub-result-meta" data-i18n="res_wait">En attente d'une image…</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="pub-canvas" width="800" height="500"></canvas>
+              <div class="canvas-placeholder" id="pub-placeholder" data-i18n="res_placeholder">
+                L'image annotée avec les boîtes englobantes s'affichera ici.
+              </div>
+            </div>
+            <div class="try-kpis" id="pub-kpis">
+              <div class="mini-kpi"><span data-i18n="stat_objects">Objets détectés</span><strong id="pub-kpi-count">—</strong></div>
+              <div class="mini-kpi"><span data-i18n="stat_conf">Confiance moyenne</span><strong id="pub-kpi-conf">—</strong></div>
+              <div class="mini-kpi"><span data-i18n="kpi_top_cls">Classe dominante</span><strong id="pub-kpi-top">—</strong></div>
+            </div>
+            <div id="pub-det-list" class="det-chips"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About & Stats Section -->
+    <section class="section about-section" id="about-section">
+      <div class="container about-grid">
+        <div class="about-text">
+          <span class="eyebrow" data-i18n="about_eyebrow">À PROPOS DU PROJET</span>
+          <h2 data-i18n="about_title">Automatiser la surveillance de la pollution urbaine</h2>
+          <p data-i18n="about_p1">
+            SmartWaste AI combine la vision par ordinateur (YOLO entraîné sur le dataset TACO) et une architecture
+            hybride NoSQL/SQL. Chaque image ou flux vidéo est analysé, validé par schéma MongoDB et évalué selon
+            des règles d'alerte configurables.
+          </p>
+          <p class="muted" data-i18n="about_p2">
+            Les administrateurs disposent d'une console complète (bouton <strong>Admin Login</strong> en haut à droite)
+            pour superviser les alertes, consulter l'historique, valider les détections et gérer la base de données.
+          </p>
+        </div>
+
+        <div class="about-stats-grid" id="classes-section">
+          <div class="stat-tile"><strong id="about-events">—</strong><span data-i18n="about_events">Événements traités</span></div>
+          <div class="stat-tile"><strong id="about-detections">—</strong><span data-i18n="about_dets">Détections totales</span></div>
+          <div class="stat-tile"><strong id="about-conf">—</strong><span data-i18n="stat_conf">Confiance moyenne</span></div>
+          <div class="stat-tile"><strong>5</strong><span data-i18n="about_classes">Classes de déchets</span></div>
+        </div>
+      </div>
+
+      <div class="container class-pills-row">
+        <div class="class-pill"><span class="cdot c-plastic"></span><div><strong data-i18n="cls_plastic">Plastique</strong><small data-i18n="cls_plastic_d">Sachets, bouteilles, emballages</small></div></div>
+        <div class="class-pill"><span class="cdot c-glass"></span><div><strong data-i18n="cls_glass">Verre</strong><small data-i18n="cls_glass_d">Bouteilles, bocaux, fragments</small></div></div>
+        <div class="class-pill"><span class="cdot c-metal"></span><div><strong data-i18n="cls_metal">Métal</strong><small data-i18n="cls_metal_d">Canettes, boîtes, capsules</small></div></div>
+        <div class="class-pill"><span class="cdot c-paper"></span><div><strong data-i18n="cls_paper">Papier</strong><small data-i18n="cls_paper_d">Cartons, journaux, gobelets</small></div></div>
+        <div class="class-pill"><span class="cdot c-other"></span><div><strong data-i18n="cls_other">Autre</strong><small data-i18n="cls_other_d">Déchets divers et composites</small></div></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="container footer-inner">
+        <span data-i18n="footer_left">SmartWaste AI — Plateforme NoSQL, Backend &amp; Vision IA</span>
+        <span data-i18n="footer_right">Supervision Environnementale · v2.0</span>
+      </div>
+    </footer>
+  </main>
+
+  <!-- ── ADMIN FULL CONSOLE VIEW ────────────────────────────────────── -->
+  <main id="admin-view" class="hidden">
+    <div class="container admin-shell">
+
+      <!-- TAB: OVERVIEW -->
+      <section class="admin-tab" id="tab-overview">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="ov_title">Vue d'ensemble</h1>
+            <p data-i18n="ov_desc">Synthèse temps réel des détections, confiance du modèle et alertes actives.</p>
+          </div>
+          <div class="toolbar">
+            <select id="ov-period" class="input-sm">
+              <option value="7" data-i18n="p_7d">7 derniers jours</option>
+              <option value="14" data-i18n="p_14d">14 derniers jours</option>
+              <option value="30" selected data-i18n="p_30d">30 derniers jours</option>
+              <option value="" data-i18n="p_all">Tout l'historique</option>
+            </select>
+            <button class="btn-outline btn-sm" id="ov-refresh" data-i18n="ov_refresh">Actualiser</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid-6" id="ov-kpis"></div>
+
+        <div class="grid-2">
+          <div class="card"><h3 data-i18n="ch_by_class">Répartition par classe</h3><div class="chart-box"><canvas id="chart-by-class"></canvas></div></div>
+          <div class="card"><h3 data-i18n="ch_timeline">Activité quotidienne</h3><div class="chart-box"><canvas id="chart-timeline"></canvas></div></div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card"><h3 data-i18n="ch_hourly">Rythme horaire (UTC)</h3><div class="chart-box-sm"><canvas id="chart-hourly"></canvas></div></div>
+          <div class="card"><h3 data-i18n="ch_top_media">Images les plus chargées</h3><div class="chart-box-sm"><canvas id="chart-top-media"></canvas></div></div>
+          <div class="card">
+            <h3 data-i18n="ch_live_feed">Flux en direct</h3>
+            <div id="ov-live-feed" class="feed-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: MODEL -->
+      <section class="admin-tab hidden" id="tab-model">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="mdl_title">Modèle IA &amp; Data Science</h1>
+            <p data-i18n="mdl_desc">Métriques d'évaluation YOLO et comportement des scores de confiance en production.</p>
+          </div>
+          <span class="mode-badge" id="model-demo-badge">Métriques</span>
+        </div>
+        <div class="kpi-grid-5" id="mdl-kpis"></div>
+        <div class="grid-2">
+          <div class="card"><h3 data-i18n="ch_mdl_cmp">Comparaison des modèles</h3><div class="chart-box"><canvas id="chart-mdl-cmp"></canvas></div></div>
+          <div class="card"><h3 data-i18n="ch_conf_dist">Distribution des confiances (Production)</h3><div class="chart-box"><canvas id="chart-conf-dist"></canvas></div></div>
+        </div>
+        <div class="card">
+          <h3 data-i18n="tbl_class_metrics">Indicateurs détaillés par classe</h3>
+          <div class="table-wrap"><table class="data-table" id="mdl-class-table"></table></div>
+        </div>
+      </section>
+
+      <!-- TAB: ALERTS -->
+      <section class="admin-tab hidden" id="tab-alerts">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="al_title">Centre d'alertes (CDC §11.2)</h1>
+            <p data-i18n="al_desc">Gestion des alertes automatiques : cibles prioritaires, persistance vidéo et forte densité.</p>
+          </div>
+          <div class="toolbar">
+            <button class="btn-outline btn-sm" id="al-export-csv" data-i18n="btn_export_csv">Exporter CSV</button>
+            <button class="btn-primary btn-sm" id="al-ack-all" data-i18n="btn_ack_all">Tout acquitter</button>
+          </div>
+        </div>
+        <div class="kpi-grid-4" id="al-kpis"></div>
+        <div class="card filter-bar">
+          <select id="al-status" class="input-sm">
+            <option value="nouvelle" data-i18n="st_new">Nouvelles</option>
+            <option value="acquittée" data-i18n="st_ack">Acquittées</option>
+            <option value="faux_positif" data-i18n="st_fp">Faux positifs</option>
+          </select>
+          <select id="al-sev" class="input-sm">
+            <option value="" data-i18n="all_sev">Toutes sévérités</option>
+            <option value="critical" data-i18n="sev_crit">Critique</option>
+            <option value="warning" data-i18n="sev_warn">Avertissement</option>
+            <option value="info" data-i18n="sev_info">Information</option>
+          </select>
+          <select id="al-rule" class="input-sm">
+            <option value="" data-i18n="all_rules">Toutes règles</option>
+            <option value="TARGET_CLASS_CONFIDENCE">TARGET_CLASS_CONFIDENCE</option>
+            <option value="VIDEO_PERSISTENCE">VIDEO_PERSISTENCE</option>
+            <option value="HIGH_DENSITY">HIGH_DENSITY</option>
+            <option value="HAZARD_CLASS">HAZARD_CLASS</option>
+            <option value="LOW_CONFIDENCE">LOW_CONFIDENCE</option>
+          </select>
+        </div>
+        <div id="al-list" class="alerts-list"></div>
+      </section>
+
+      <!-- TAB: HISTORY -->
+      <section class="admin-tab hidden" id="tab-history">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="hist_title">Historique &amp; Revue humaine (N2 · N3 · N4)</h1>
+            <p data-i18n="hist_desc">Recherche multicritères, visualisation des boîtes, revue humaine et export CSV.</p>
+          </div>
+          <button class="btn-primary btn-sm" id="hist-export-csv" data-i18n="btn_export_filtered">Exporter CSV (filtré)</button>
+        </div>
+        <div class="card filter-bar">
+          <select id="hist-cls" class="input-sm">
+            <option value="" data-i18n="all_classes">Toutes classes</option>
+            <option value="plastic" data-i18n="cls_plastic">Plastique</option>
+            <option value="glass" data-i18n="cls_glass">Verre</option>
+            <option value="metal" data-i18n="cls_metal">Métal</option>
+            <option value="paper" data-i18n="cls_paper">Papier</option>
+            <option value="other" data-i18n="cls_other">Autre</option>
+          </select>
+          <input type="number" id="hist-conf" class="input-sm" min="0" max="1" step="0.05" data-i18n-placeholder="ph_min_conf" placeholder="Confiance min (0-1)" />
+          <input type="text" id="hist-media" class="input-sm" placeholder="media_id" />
+          <input type="text" id="hist-batch" class="input-sm" placeholder="batch_id" />
+          <select id="hist-alert" class="input-sm">
+            <option value="" data-i18n="alert_all">Alerte : toutes</option>
+            <option value="true" data-i18n="alert_yes">Avec alerte</option>
+            <option value="false" data-i18n="alert_no">Sans alerte</option>
+          </select>
+          <button class="btn-primary btn-sm" id="hist-apply" data-i18n="btn_filter">Filtrer</button>
+        </div>
+
+        <div class="grid-hist">
+          <div class="card">
+            <div class="hist-meta">
+              <span id="hist-total">0</span>
+              <div class="pager">
+                <button class="btn-outline btn-xs" id="hist-prev" data-i18n="btn_prev">Précédent</button>
+                <span id="hist-page-info">1</span>
+                <button class="btn-outline btn-xs" id="hist-next" data-i18n="btn_next">Suivant</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table class="data-table clickable" id="hist-table"></table></div>
+          </div>
+
+          <div class="card" id="hist-detail-panel">
+            <h3 data-i18n="hist_detail">Détail de l'évènement</h3>
+            <p class="muted" id="hist-detail-sub" data-i18n="hist_select_hint">Sélectionnez une ligne dans le tableau.</p>
+            <div class="canvas-wrap-sm"><canvas id="hist-canvas" width="600" height="400"></canvas></div>
+            <div id="hist-review-box" class="hidden">
+              <div class="divider"></div>
+              <h4 data-i18n="rev_title">Revue humaine (N3)</h4>
+              <div class="form-row">
+                <select id="rev-status" class="input-sm">
+                  <option value="validated" data-i18n="rev_valid">Validé</option>
+                  <option value="corrected" data-i18n="rev_corr">Corrigé</option>
+                  <option value="rejected" data-i18n="rev_rej">Rejeté</option>
+                </select>
+                <input type="text" id="rev-comment" class="input-sm" data-i18n-placeholder="ph_comment" placeholder="Commentaire…" />
+                <button class="btn-primary btn-sm" id="rev-submit" data-i18n="btn_save">Enregistrer</button>
+              </div>
+              <div class="divider"></div>
+              <button class="btn-danger btn-sm" id="hist-delete-btn" data-i18n="btn_delete_soft">Supprimer (N4 · soft delete)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: QUALITY -->
+      <section class="admin-tab hidden" id="tab-quality">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="qual_title">Qualité des données, Quarantaine &amp; Logs</h1>
+            <p data-i18n="qual_desc">Validation de schéma, cohérence TACO, reprise sur erreur et journal système.</p>
+          </div>
+        </div>
+        <div class="kpi-grid-5" id="qual-kpis"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3 data-i18n="qual_q_title">Quarantaine (documents rejetés)</h3>
+            <div id="qual-quarantine-list" class="alerts-list"></div>
+          </div>
+          <div class="card">
+            <div class="try-result-head">
+              <h3 data-i18n="qual_logs_title">Journal de traitement</h3>
+              <select id="qual-log-level" class="input-sm">
+                <option value="" data-i18n="all_levels">Tous niveaux</option>
+                <option value="INFO">INFO</option>
+                <option value="WARNING">WARNING</option>
+                <option value="ERROR">ERROR</option>
+              </select>
+            </div>
+            <div class="table-wrap"><table class="data-table" id="qual-logs-table"></table></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: DETECT (ADMIN) -->
+      <section class="admin-tab hidden" id="tab-detect">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="det_title">Détection d'image &amp; séquence vidéo</h1>
+            <p data-i18n="det_desc">Testez le modèle YOLO (ou simulation) avec enregistrement direct dans MongoDB.</p>
+          </div>
+        </div>
+        <div class="try-grid">
+          <div class="card try-controls">
+            <label class="dropzone" for="adm-file-input">
+              <input type="file" id="adm-file-input" accept="image/png,image/jpeg,image/jpg" hidden />
+              <strong id="adm-file-label" data-i18n="drop_label">Cliquez pour choisir une image</strong>
+              <span data-i18n="drop_sub">JPG, PNG (max 15 Mo)</span>
+            </label>
+            <div class="try-btn-row">
+              <button class="btn-outline" id="adm-btn-sample" data-i18n="btn_sample">Image d'essai</button>
+              <button class="btn-primary" id="adm-btn-predict" disabled data-i18n="btn_predict">Analyser</button>
+            </div>
+            <div class="divider"></div>
+            <button class="btn-outline full" id="adm-btn-video" data-i18n="btn_video">Tester séquence vidéo (4 trames)</button>
+          </div>
+          <div class="card try-result">
+            <div class="try-result-head">
+              <h3 data-i18n="res_title">Résultat</h3>
+              <span class="muted" id="adm-result-meta">—</span>
+            </div>
+            <div class="canvas-wrap"><canvas id="adm-canvas" width="800" height="500"></canvas></div>
+            <div id="adm-det-list" class="det-chips"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: ADMIN -->
+      <section class="admin-tab hidden" id="tab-admin">
+        <div class="tab-header">
+          <div>
+            <h1 data-i18n="adm_title">Administration &amp; Intégration</h1>
+            <p data-i18n="adm_desc">Injection de données, sauvegarde MongoDB, migration de schéma et contrat SQL/NoSQL.</p>
+          </div>
+          <a href="/docs" target="_blank" class="btn-outline btn-sm">Swagger API</a>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <h3 data-i18n="adm_data_title">Données &amp; Flux</h3>
+            <p class="muted" data-i18n="adm_data_desc">Générer des événements de démonstration ou simuler le flux en direct.</p>
+            <div class="try-btn-row">
+              <button class="btn-primary btn-sm" id="adm-seed-btn" data-i18n="btn_seed">Charger démo (60)</button>
+              <button class="btn-outline btn-sm" id="adm-sim-btn" data-i18n="btn_sim">Simuler (10)</button>
+            </div>
+            <div id="adm-action-msg" class="muted" style="margin-top:8px;"></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="adm_bak_title">Sauvegarde &amp; Migration</h3>
+            <p class="muted" data-i18n="adm_bak_desc">Export JSONL de toutes les collections et migration v1 → v2.</p>
+            <div class="try-btn-row">
+              <button class="btn-primary btn-sm" id="adm-backup-btn" data-i18n="btn_backup">Sauvegarder MongoDB</button>
+              <button class="btn-outline btn-sm" id="adm-migrate-btn" data-i18n="btn_migrate">Migrer schéma v2</button>
+            </div>
+            <pre id="adm-backup-out" class="code-box hidden"></pre>
+          </div>
+          <div class="card">
+            <h3 data-i18n="adm_integ_title">Frontière NoSQL / SQL</h3>
+            <p class="muted" data-i18n="adm_integ_desc">État du contrat SQL (PostgreSQL) et réconciliation des données.</p>
+            <pre id="adm-integ-out" class="code-box"></pre>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3 data-i18n="adm_json_title">Importer un événement JSON (Contrat d'échange)</h3>
+          <textarea id="adm-json-input" class="json-area" rows="7"></textarea>
+          <div class="try-btn-row" style="margin-top:10px;">
+            <button class="btn-primary btn-sm" id="adm-send-json" data-i18n="btn_send_json">Envoyer vers POST /events</button>
+            <span id="adm-json-status" class="muted"></span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ── LOGIN MODAL ────────────────────────────────────────────────── -->
+  <div class="modal-backdrop hidden" id="login-modal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 data-i18n="modal_title">Connexion Administrateur</h3>
+        <button class="modal-close" id="btn-close-login" aria-label="Fermer">&times;</button>
+      </div>
+      <p class="muted" data-i18n="modal_desc">Accédez à l'ensemble du tableau de bord, aux alertes, à l'historique et à l'administration.</p>
+      <form id="login-form">
+        <label class="field">
+          <span data-i18n="lbl_user">Identifiant</span>
+          <input type="text" id="login-username" value="admin" required />
+        </label>
+        <label class="field">
+          <span data-i18n="lbl_pass">Mot de passe</span>
+          <input type="password" id="login-password" placeholder="••••••••" required />
+        </label>
+        <div class="form-error hidden" id="login-error"></div>
+        <button type="submit" class="btn-primary full" data-i18n="btn_connect">Se connecter</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

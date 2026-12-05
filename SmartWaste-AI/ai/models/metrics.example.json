@@ -1,0 +1,14 @@
+{
+  "models": {
+    "YOLOv8n (nano)": {
+      "mAP50": 0.0, "mAP50_95": 0.0, "precision": 0.0, "recall": 0.0, "f1": 0.0,
+      "inference_ms": 0.0, "params_m": 3.2,
+      "per_class_ap50": {"plastic": 0.0, "paper": 0.0, "metal": 0.0, "glass": 0.0, "other": 0.0}
+    },
+    "YOLOv8s (small)": {
+      "mAP50": 0.0, "mAP50_95": 0.0, "precision": 0.0, "recall": 0.0, "f1": 0.0,
+      "inference_ms": 0.0, "params_m": 11.2,
+      "per_class_ap50": {"plastic": 0.0, "paper": 0.0, "metal": 0.0, "glass": 0.0, "other": 0.0}
+    }
+  }
+}

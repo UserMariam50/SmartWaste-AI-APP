@@ -1,0 +1,38 @@
+"""Service de statistiques et agregations MongoDB (delegue a database/mongodb/aggregations.py)."""
+from database.mongodb.aggregations import (
+    alerts_breakdown,
+    annotations_stats,
+    by_class,
+    class_metrics,
+    confidence_distribution,
+    consistency,
+    detections_per_event,
+    detections_sample,
+    heatmap,
+    hourly,
+    model_versions,
+    n5_by_class_and_model,
+    n6_confidence_bucket,
+    summary,
+    timeline,
+    top_media,
+)
+
+__all__ = [
+    "alerts_breakdown",
+    "annotations_stats",
+    "by_class",
+    "class_metrics",
+    "confidence_distribution",
+    "consistency",
+    "detections_per_event",
+    "detections_sample",
+    "heatmap",
+    "hourly",
+    "model_versions",
+    "n5_by_class_and_model",
+    "n6_confidence_bucket",
+    "summary",
+    "timeline",
+    "top_media",
+]
