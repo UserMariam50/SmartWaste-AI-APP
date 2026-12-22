@@ -1,6 +1,6 @@
 # SmartWaste AI — Plateforme NoSQL · Backend · Interface
 
-**Responsable** : Mariem Nakbi
+
 
 ---
 
