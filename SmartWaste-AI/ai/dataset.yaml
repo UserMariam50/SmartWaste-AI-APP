@@ -1,0 +1,10 @@
+path: ../data/processed
+train: images/train
+val: images/val
+test: images/test
+names:
+  0: plastic
+  1: glass
+  2: metal
+  3: paper
+  4: other
