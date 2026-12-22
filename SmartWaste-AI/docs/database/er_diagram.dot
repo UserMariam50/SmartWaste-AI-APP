@@ -1,0 +1,95 @@
+// Diagramme relationnel PostgreSQL de SmartWaste AI. Rendu : dot -Tpng er_diagram.dot -o er_diagram.png
+digraph ER {
+  graph [rankdir=LR, fontname="Inter", fontsize=11, nodesep=0.55, ranksep=1.3, pad=0.3, bgcolor="white",
+         label="SmartWaste AI - modèle relationnel PostgreSQL\nPK = clé primaire · FK = clé étrangère · UQ = unique · ○ = optionnel", labelloc=t];
+  node  [shape=plain, fontname="Inter", fontsize=10];
+  edge  [fontname="Inter", fontsize=9, color="#555555", arrowsize=0.8];
+
+  waste_class [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#0072B2">
+      <TR><TD BGCOLOR="#0072B2" COLSPAN="2"><FONT COLOR="white"><B>waste_class</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">class_id : smallint</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">label : text  (plastic, glass, metal, paper, other)</TD></TR>
+    </TABLE>>];
+
+  media [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#009E73">
+      <TR><TD BGCOLOR="#009E73" COLSPAN="2"><FONT COLOR="white"><B>media</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">media_id : integer  (= id TACO)</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">file_name : text</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">media_type : image | video</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">width, height : integer &gt; 0 ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">split : train | val | test ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">source_group, source_url : text ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">nb_detections : integer ≥ 0</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">created_at : timestamptz</TD></TR>
+    </TABLE>>];
+
+  model_version [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#E69F00">
+      <TR><TD BGCOLOR="#E69F00" COLSPAN="2"><B>model_version</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">model_version_id : integer</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">version : text</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">architecture : text ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">trained_at : timestamptz ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">params : jsonb</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">weights_path : text ○</TD></TR>
+    </TABLE>>];
+
+  import_batch [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#CC79A7">
+      <TR><TD BGCOLOR="#CC79A7" COLSPAN="2"><B>import_batch</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">batch_id : bigint</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">source_name : text</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">statut : recu | valide | persiste | erreur</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">model_version_id ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">data_version : text ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">n_received / validated / rejected / persisted</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">received_at, updated_at : timestamptz</TD></TR>
+    </TABLE>>];
+
+  detection [label=<
+    <TABLE BORDER="2" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#333333">
+      <TR><TD BGCOLOR="#333333" COLSPAN="2"><FONT COLOR="white"><B>detection</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">detection_id : bigint</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">(event_id, rang) : text, smallint ≥ 1</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">media_id → media</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">class_id → waste_class</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">model_version_id → model_version</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">batch_id → import_batch ○</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">frame_index : integer ≥ 0</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">confidence : numeric(5,4) ∈ [0, 1]</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">processed_at : timestamptz</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">alert_sent : boolean</TD></TR>
+    </TABLE>>];
+
+  alert [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#D55E00">
+      <TR><TD BGCOLOR="#D55E00" COLSPAN="2"><FONT COLOR="white"><B>alert</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">alert_id : bigint</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">detection_id → detection</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">(detection_id, alert_type)</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">alert_type : plastic_confidence | quantity</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">statut : nouvelle | acquittee | faux_positif</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">created_at, reviewed_at : timestamptz</TD></TR>
+    </TABLE>>];
+
+  eval_result [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="4" COLOR="#56B4E9">
+      <TR><TD BGCOLOR="#56B4E9" COLSPAN="2"><B>eval_result</B></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">eval_id : bigint</TD></TR>
+      <TR><TD ALIGN="LEFT">FK</TD><TD ALIGN="LEFT">model_version_id → model_version</TD></TR>
+      <TR><TD ALIGN="LEFT">UQ</TD><TD ALIGN="LEFT">(model_version_id, metric_name, subset)</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">metric_value : double precision</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">computed_at : timestamptz</TD></TR>
+    </TABLE>>];
+
+  // cardinalités : [parent] 1 ──< N [enfant]
+  waste_class   -> detection   [dir=both, arrowtail=tee,  arrowhead=crow, taillabel="1", headlabel="0..N"];
+  media         -> detection   [dir=both, arrowtail=tee,  arrowhead=crow, taillabel="1", headlabel="0..N"];
+  model_version -> detection   [dir=both, arrowtail=tee,  arrowhead=crow, taillabel="1", headlabel="0..N"];
+  import_batch  -> detection   [dir=both, arrowtail=teeodot, arrowhead=crow, taillabel="0..1", headlabel="0..N"];
+  detection     -> alert       [dir=both, arrowtail=tee,  arrowhead=crow, taillabel="1", headlabel="0..N"];
+  model_version -> eval_result [dir=both, arrowtail=tee,  arrowhead=crow, taillabel="1", headlabel="0..N"];
+  model_version -> import_batch[dir=both, arrowtail=teeodot, arrowhead=crow, taillabel="0..1", headlabel="0..N", style=dashed];
+}
