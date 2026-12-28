@@ -233,11 +233,6 @@ Developed collaboratively as an academic and engineering project, bringing toget
 
 Contributions, suggestions, and feedback are welcome.
 
----
-
-## 📄 License
-
-Add the appropriate project license here before distributing or reusing the source code.
 
 ---
 
